@@ -3,8 +3,11 @@
 }
 
 .payroll-simulator,
-.payroll-simulator .form-group,
-.payroll-simulator .checkbox {
+.payroll-simulator .mb-3,
+.payroll-simulator .form-check,
+.withholding-simulator,
+.withholding-simulator .mb-3,
+.withholding-simulator .form-check {
   text-align: left;
 }
 

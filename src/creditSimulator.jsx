@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Table, FormGroup, InputGroup, FormControl, Button, Grid, Row, Col } from 'react-bootstrap';
+import { Table, Form, InputGroup, Button, Container, Row, Col } from 'react-bootstrap';
 
 class CreditSimulator extends Component {
 
@@ -46,7 +46,6 @@ class CreditSimulator extends Component {
 
     generatePayments() {
         const cuotas = [];
-        /*console.log("generatePayments", this.state.monto);*/
 
         if (this.state.monto === 0 || this.state.monto === "") {
             this.setState({
@@ -89,7 +88,6 @@ class CreditSimulator extends Component {
                 capital: this.formatMoney(monto)
             })
         }
-        //let sum = cuotas.reduce((prev, cur) => return prev + cur.renta, 0);
         this.setState({
             cuotas,
             total: this.formatMoney(total),
@@ -126,53 +124,49 @@ class CreditSimulator extends Component {
 
     render() {
         return (
-            <Grid>
+            <Container>
 
                 <Row className="show-grid">
                     <Col xs={12} md={12} lg={12}>
                         <h1>Calculadora de crédito</h1>
                         <form onSubmit={this.handleSubmit}>
-                            <FormGroup>
+                            <Form.Group className="mb-3">
                                 <InputGroup>
-                                    <InputGroup.Addon>Monto Prestamo $</InputGroup.Addon>
-                                    <FormControl type="text"
+                                    <InputGroup.Text>Monto Prestamo $</InputGroup.Text>
+                                    <Form.Control type="text"
                                         value={this.state.monto}
                                         placeholder="Digita el monto de tu prestamo"
                                         onChange={this.handleChange} />
-                                    <InputGroup.Addon>.00</InputGroup.Addon>
+                                    <InputGroup.Text>.00</InputGroup.Text>
                                 </InputGroup>
-                            </FormGroup>
-                            <FormGroup>
+                            </Form.Group>
+                            <Form.Group className="mb-3">
                                 <InputGroup>
-                                    <InputGroup.Button>
-                                        <Button>Número de meses</Button>
-                                    </InputGroup.Button>
-                                    <FormControl type="text"
+                                    <Button variant="secondary">Número de meses</Button>
+                                    <Form.Control type="text"
                                         value={this.state.meses}
                                         placeholder="Digita el número de meses"
                                         onChange={this.handleMonthsChange} />
 
                                 </InputGroup>
-                            </FormGroup>
-                            <FormGroup>
+                            </Form.Group>
+                            <Form.Group className="mb-3">
                                 <InputGroup>
-                                    <InputGroup.Button>
-                                        <Button>Tasa efectiva anual (%EA)</Button>
-                                    </InputGroup.Button>
-                                    <FormControl type="text"
+                                    <Button variant="secondary">Tasa efectiva anual (%EA)</Button>
+                                    <Form.Control type="text"
                                         value={this.state.tasa}
                                         placeholder="Digita la tasa efectiva anual"
                                         onChange={this.handleRateChange} />
-                                    <InputGroup.Addon>%</InputGroup.Addon>
+                                    <InputGroup.Text>%</InputGroup.Text>
                                 </InputGroup>
-                            </FormGroup>
+                            </Form.Group>
                             <Button type="submit">Calcular</Button>
                         </form>
                         <br />
                         {
                             this.state.cuotas ?
                                 <div>
-                                    <Table striped bordered condensed hover>
+                                    <Table striped bordered hover size="sm" responsive>
                                         <thead>
                                             <tr>
                                                 <th>#</th>
@@ -192,7 +186,7 @@ class CreditSimulator extends Component {
                         }
                     </Col>
                 </Row>
-            </Grid>
+            </Container>
         );
     }
 }

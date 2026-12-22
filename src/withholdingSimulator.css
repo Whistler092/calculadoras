@@ -1,6 +1,6 @@
 .withholding-simulator,
-.withholding-simulator .form-group,
-.withholding-simulator .checkbox {
+.withholding-simulator .mb-3,
+.withholding-simulator .form-check {
     text-align: left;
 }
 
@@ -27,7 +27,7 @@
     gap: 12px;
 }
 
-.withholding-benefit-header .checkbox {
+.withholding-benefit-header .form-check {
     margin-top: 0;
     margin-bottom: 0;
 }

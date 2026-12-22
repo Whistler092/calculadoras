@@ -12,12 +12,11 @@ class App extends Component {
     this.handleSelect = this.handleSelect.bind(this);
 
     this.state = {
-      key: 2
+      key: '2'
     };
   }
 
   handleSelect(key) {
-    console.log(`selected ${key}`);
     this.setState({ key });
   }
 
@@ -30,13 +29,13 @@ class App extends Component {
           onSelect={this.handleSelect}
           id="controlled-tab"
         >
-          <Tab eventKey={1} title="Simulador de Créditos">
+          <Tab eventKey="1" title="Simulador de Créditos">
             <CreditSimulator />
           </Tab>
-          <Tab eventKey={2} title="Simulador de Sueldos">
+          <Tab eventKey="2" title="Simulador de Sueldos">
             <PayrollSimulator />
           </Tab>
-          <Tab eventKey={3} title="Simulador de Retención">
+          <Tab eventKey="3" title="Simulador de Retención">
             <WithholdingSimulator />
           </Tab>
         </Tabs>

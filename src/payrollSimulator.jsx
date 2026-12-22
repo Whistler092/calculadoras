@@ -2,15 +2,10 @@ import React, { Component } from 'react';
 import {
     Alert,
     Button,
-    Checkbox,
     Col,
-    ControlLabel,
-    FormControl,
-    FormGroup,
-    Grid,
-    HelpBlock,
+    Container,
+    Form,
     ListGroup,
-    ListGroupItem,
     OverlayTrigger,
     Row,
     Tooltip
@@ -56,16 +51,16 @@ function MoneyRow({ label, value, strong }) {
 function ScenarioResult({ title, result, tone }) {
     return (
         <ListGroup className="payroll-scenario">
-            <ListGroupItem bsStyle={tone}>
-                <h4 className="list-group-item-heading">{title}</h4>
+            <ListGroup.Item variant={tone}>
+                <h4>{title}</h4>
                 <div>
                     <MoneyRow label="Salario básico" value={result.devengado.basico} />
                     <MoneyRow label="Auxilio de transporte" value={result.devengado.auxilio} />
                     <MoneyRow label="Total devengado" value={result.devengado.total} strong />
                 </div>
-            </ListGroupItem>
-            <ListGroupItem bsStyle="danger">
-                <h4 className="list-group-item-heading">Deducciones del trabajador</h4>
+            </ListGroup.Item>
+            <ListGroup.Item variant="danger">
+                <h4>Deducciones del trabajador</h4>
                 <div>
                     <MoneyRow
                         label={`Salud (${formatPercent(result.deducciones.porcentajeSalud)})`}
@@ -79,15 +74,15 @@ function ScenarioResult({ title, result, tone }) {
                     <MoneyRow label="Retención en la fuente" value={result.deducciones.retencion} />
                     <MoneyRow label="Total deducciones" value={result.deducciones.total} strong />
                 </div>
-            </ListGroupItem>
-            <ListGroupItem bsStyle="success">
-                <h4 className="list-group-item-heading">Neto pagado</h4>
+            </ListGroup.Item>
+            <ListGroup.Item variant="success">
+                <h4>Neto pagado</h4>
                 <div>
                     <MoneyRow label="Neto a pagar" value={result.netoPagado} strong />
                 </div>
-            </ListGroupItem>
-            <ListGroupItem bsStyle="info">
-                <h4 className="list-group-item-heading">Costo del empleador</h4>
+            </ListGroup.Item>
+            <ListGroup.Item variant="info">
+                <h4>Costo del empleador</h4>
                 <div>
                     <MoneyRow label="Salud empleador" value={result.aportesEmpleador.salud} />
                     <MoneyRow label="Pensión empleador (12%)" value={result.aportesEmpleador.pension} />
@@ -110,13 +105,13 @@ function ScenarioResult({ title, result, tone }) {
                     </div>
                     <MoneyRow label="Costo total empleador" value={result.costoEmpleador} strong />
                 </div>
-            </ListGroupItem>
-            <ListGroupItem>
+            </ListGroup.Item>
+            <ListGroup.Item>
                 <small>
                     IBC: {formatMoney(result.ibc)}. {result.aportesEmpleador.esquemaParafiscal}.
                     UVT de retención: {formatMoney(result.deducciones.retencionDetalle.uvt)}.
                 </small>
-            </ListGroupItem>
+            </ListGroup.Item>
         </ListGroup>
     );
 }
@@ -176,14 +171,12 @@ class PayrollSimulator extends Component {
 
     getDaysValidation() {
         const days = parseInt(this.state.dias, 10);
-        if (days >= 1 && days <= 30) {
-            return 'success';
-        }
-        return 'error';
+        return days >= 1 && days <= 30;
     }
 
     render() {
         const resultados = this.state.resultados;
+        const daysValid = this.getDaysValidation();
         const advertencias = resultados
             ? Array.from(new Set([
                 ...resultados.vigente.advertencias,
@@ -192,11 +185,11 @@ class PayrollSimulator extends Component {
             : [];
 
         return (
-            <Grid className="payroll-simulator">
+            <Container className="payroll-simulator">
                 <Row className="show-grid">
                     <Col xs={12}>
                         <h1>Simulador de Sueldos 2027</h1>
-                        <Alert bsStyle="warning" className="payroll-alert">
+                        <Alert variant="warning" className="payroll-alert">
                             <strong>Cifras y normas pendientes.</strong>
                             <ul>
                                 {AVISOS_NORMATIVOS.map((aviso) => (
@@ -208,51 +201,51 @@ class PayrollSimulator extends Component {
                         <form onSubmit={this.handleSubmit} noValidate>
                             <Row>
                                 <Col xs={12} md={6}>
-                                    <FormGroup>
-                                        <ControlLabel>Sueldo básico mensual</ControlLabel>
-                                        <FormControl
+                                    <Form.Group className="mb-3">
+                                        <Form.Label>Sueldo básico mensual</Form.Label>
+                                        <Form.Control
                                             type="text"
                                             inputMode="numeric"
                                             value={this.state.salarioTexto}
                                             onChange={this.handleSalarioChange}
                                         />
-                                        <HelpBlock>
+                                        <Form.Text>
                                             Mínimo 2027: {formatMoney(SMLMV_2027)}. Escriba el valor sin puntos.
-                                        </HelpBlock>
-                                    </FormGroup>
+                                        </Form.Text>
+                                    </Form.Group>
                                 </Col>
                                 <Col xs={12} md={6}>
-                                    <FormGroup validationState={this.getDaysValidation()}>
-                                        <ControlLabel>Días liquidados</ControlLabel>
-                                        <FormControl
+                                    <Form.Group className="mb-3">
+                                        <Form.Label>Días liquidados</Form.Label>
+                                        <Form.Control
                                             type="number"
                                             min="1"
                                             max="30"
                                             value={this.state.dias}
+                                            isValid={daysValid}
+                                            isInvalid={!daysValid}
                                             onChange={this.handleFieldChange('dias')}
                                         />
-                                    </FormGroup>
+                                    </Form.Group>
                                 </Col>
                             </Row>
                             <Row>
                                 <Col xs={12} md={4}>
-                                    <FormGroup>
-                                        <ControlLabel>Tipo de salario</ControlLabel>
-                                        <FormControl
-                                            componentClass="select"
+                                    <Form.Group className="mb-3">
+                                        <Form.Label>Tipo de salario</Form.Label>
+                                        <Form.Select
                                             value={this.state.tipoSalario}
                                             onChange={this.handleFieldChange('tipoSalario')}
                                         >
                                             <option value="ordinario">Ordinario</option>
                                             <option value="integral">Integral</option>
-                                        </FormControl>
-                                    </FormGroup>
+                                        </Form.Select>
+                                    </Form.Group>
                                 </Col>
                                 <Col xs={12} md={4}>
-                                    <FormGroup>
-                                        <ControlLabel>Clase de riesgo ARL</ControlLabel>
-                                        <FormControl
-                                            componentClass="select"
+                                    <Form.Group className="mb-3">
+                                        <Form.Label>Clase de riesgo ARL</Form.Label>
+                                        <Form.Select
                                             value={this.state.claseRiesgo}
                                             onChange={this.handleFieldChange('claseRiesgo')}
                                         >
@@ -261,14 +254,13 @@ class PayrollSimulator extends Component {
                                             <option value="3">III - 2,436%</option>
                                             <option value="4">IV - 4,350%</option>
                                             <option value="5">V - 6,960%</option>
-                                        </FormControl>
-                                    </FormGroup>
+                                        </Form.Select>
+                                    </Form.Group>
                                 </Col>
                                 <Col xs={12} md={4}>
-                                    <FormGroup>
-                                        <ControlLabel>Mes de liquidación 2027</ControlLabel>
-                                        <FormControl
-                                            componentClass="select"
+                                    <Form.Group className="mb-3">
+                                        <Form.Label>Mes de liquidación 2027</Form.Label>
+                                        <Form.Select
                                             value={this.state.mes}
                                             onChange={this.handleFieldChange('mes')}
                                         >
@@ -277,24 +269,25 @@ class PayrollSimulator extends Component {
                                                     {nombre}
                                                 </option>
                                             ))}
-                                        </FormControl>
-                                        <HelpBlock>
+                                        </Form.Select>
+                                        <Form.Text>
                                             Desde abril cambia la tabla del Fondo de Solidaridad.
-                                        </HelpBlock>
-                                    </FormGroup>
+                                        </Form.Text>
+                                    </Form.Group>
                                 </Col>
                             </Row>
                             <div className="payroll-checkbox-row">
-                                <Checkbox
+                                <Form.Check
+                                    type="checkbox"
+                                    id="exoneracion-114-1"
                                     checked={this.state.exonerado1141}
                                     onChange={this.handleFieldChange('exonerado1141')}
-                                >
-                                    El empleador aplica la exoneración del artículo 114-1
-                                </Checkbox>
+                                    label="El empleador aplica la exoneración del artículo 114-1"
+                                />
                                 <OverlayTrigger
                                     placement="right"
-                                    overlay={(
-                                        <Tooltip id="tooltip-114-1">
+                                    overlay={(props) => (
+                                        <Tooltip id="tooltip-114-1" {...props}>
                                             Esta exoneración es un beneficio del empleador, no del trabajador.
                                             Si aplica, la empresa no paga salud del empleador (8,5 %), SENA (2 %) ni ICBF (3 %)
                                             por salarios bajo el tope legal. No reduce la retención en la fuente ni los
@@ -313,11 +306,11 @@ class PayrollSimulator extends Component {
                                     </button>
                                 </OverlayTrigger>
                             </div>
-                            <Button type="submit" bsStyle="primary">Calcular</Button>
+                            <Button type="submit" variant="primary">Calcular</Button>
                         </form>
 
                         {advertencias.length > 0 && (
-                            <Alert bsStyle="danger" className="payroll-alert">
+                            <Alert variant="danger" className="payroll-alert">
                                 <ul>
                                     {advertencias.map((aviso) => (
                                         <li key={aviso}>{aviso}</li>
@@ -349,7 +342,7 @@ class PayrollSimulator extends Component {
                         )}
                     </Col>
                 </Row>
-            </Grid>
+            </Container>
         );
     }
 }

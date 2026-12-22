@@ -2,15 +2,10 @@ import React, { Component } from 'react';
 import {
     Alert,
     Button,
-    Checkbox,
     Col,
-    ControlLabel,
-    FormControl,
-    FormGroup,
-    Grid,
-    HelpBlock,
+    Container,
+    Form,
     ListGroup,
-    ListGroupItem,
     Row,
     Table
 } from 'react-bootstrap';
@@ -72,19 +67,19 @@ function AnnualCapTable({ title, anual }) {
                 </p>
             )}
             {mesTope ? (
-                <Alert bsStyle="warning" className="withholding-alert">
+                <Alert variant="warning" className="withholding-alert">
                     El tope anual de beneficios se alcanza en {MESES[mesTope - 1]}.
                     {mesCambio
                         ? ` Desde ${MESES[mesCambio - 1]} la retención sube porque ya no queda el mismo cupo para bajar la base.`
                         : ' En los meses siguientes el cupo restante limita lo que se puede descontar.'}
                 </Alert>
             ) : (
-                <Alert bsStyle="success" className="withholding-alert">
+                <Alert variant="success" className="withholding-alert">
                     Con estos valores no se alcanza el tope anual de {anual.topeGlobalUvt} UVT.
                     A diciembre quedarían {formatMoney(anual.cupoRestante)}.
                 </Alert>
             )}
-            <Table condensed bordered responsive className="withholding-annual-table">
+            <Table bordered hover size="sm" responsive className="withholding-annual-table">
                 <thead>
                     <tr>
                         <th>Mes</th>
@@ -157,9 +152,15 @@ class BenefitField extends Component {
         return (
             <div className="withholding-benefit">
                 <div className="withholding-benefit-header">
-                    <Checkbox checked={active} onChange={onToggle}>{label}</Checkbox>
+                    <Form.Check
+                        type="checkbox"
+                        id={`benefit-${label}`}
+                        checked={active}
+                        onChange={onToggle}
+                        label={label}
+                    />
                     <Button
-                        bsStyle="link"
+                        variant="link"
                         className="withholding-expand"
                         aria-expanded={expanded}
                         onClick={this.toggleHelp}
@@ -176,8 +177,8 @@ class BenefitField extends Component {
                     </div>
                 )}
                 {active && (
-                    <FormGroup>
-                        <FormControl
+                    <Form.Group className="mb-3">
+                        <Form.Control
                             type="text"
                             inputMode="numeric"
                             value={value}
@@ -185,13 +186,13 @@ class BenefitField extends Component {
                             onChange={onValue}
                         />
                         {benefit && (
-                            <HelpBlock>
+                            <Form.Text>
                                 Se usa {formatMoney(benefit.aplicado)}.
                                 {benefit.exceso > 0 ? ` Quedan por fuera ${formatMoney(benefit.exceso)}.` : ''}
                                 {benefit.motivo ? ` ${benefit.motivo}` : ''}
-                            </HelpBlock>
+                            </Form.Text>
                         )}
-                    </FormGroup>
+                    </Form.Group>
                 )}
             </div>
         );
@@ -201,23 +202,23 @@ class BenefitField extends Component {
 function ScenarioResult({ title, result, tone, ahorro }) {
     return (
         <ListGroup className="withholding-scenario">
-            <ListGroupItem bsStyle={tone}>
-                <h4 className="list-group-item-heading">{title}</h4>
+            <ListGroup.Item variant={tone}>
+                <h4>{title}</h4>
                 <MoneyRow label="Ingresos de renta de trabajo" value={result.ingresos} />
                 <MoneyRow label="Canasta exenta" value={result.canasta.aplicado} />
                 <MoneyRow label="Cesantías exentas" value={result.cesantias.aplicado} />
                 <MoneyRow label="Ingresos brutos" value={result.ingresosBrutos} strong />
-            </ListGroupItem>
-            <ListGroupItem>
-                <h4 className="list-group-item-heading">Aportes obligatorios</h4>
+            </ListGroup.Item>
+            <ListGroup.Item>
+                <h4>Aportes obligatorios</h4>
                 <MoneyRow label="Salud" value={result.aportes.salud} />
                 <MoneyRow label="Pensión" value={result.aportes.pension} />
                 <MoneyRow label="Fondo de Solidaridad" value={result.aportes.fondoSolidaridad} />
                 <MoneyRow label="Pensión voluntaria obligatoria" value={result.voluntarioObligatorio.aplicado} />
                 <MoneyRow label="Renta líquida" value={result.rentaLiquida} strong />
-            </ListGroupItem>
-            <ListGroupItem>
-                <h4 className="list-group-item-heading">Beneficios tributarios</h4>
+            </ListGroup.Item>
+            <ListGroup.Item>
+                <h4>Beneficios tributarios</h4>
                 <MoneyRow label="Medicina prepagada" value={result.prepagada.aplicado} />
                 <MoneyRow label="Dependientes" value={result.dependientes.aplicado} />
                 <MoneyRow label="Intereses de vivienda" value={result.vivienda.aplicado} />
@@ -232,9 +233,9 @@ function ScenarioResult({ title, result, tone, ahorro }) {
                         El tope del 40% dejó por fuera {formatMoney(result.beneficiosRecortados)}.
                     </p>
                 )}
-            </ListGroupItem>
-            <ListGroupItem bsStyle="success">
-                <h4 className="list-group-item-heading">Retención</h4>
+            </ListGroup.Item>
+            <ListGroup.Item variant="success">
+                <h4>Retención</h4>
                 <MoneyRow label="Base gravable" value={result.baseGravable} />
                 <div className="withholding-row">
                     <span>Base en UVT</span>
@@ -252,7 +253,7 @@ function ScenarioResult({ title, result, tone, ahorro }) {
                     UVT usada: {formatMoney(result.uvt)}.
                     {ahorro > 0 ? ` Los beneficios bajan la retención en ${formatMoney(ahorro)}.` : ' Sin beneficios activos, la retención no baja.'}
                 </p>
-            </ListGroupItem>
+            </ListGroup.Item>
         </ListGroup>
     );
 }
@@ -359,11 +360,11 @@ class WithholdingSimulator extends Component {
         const topeVoluntarioMes = Math.round((2500 * uvt) / 12);
 
         return (
-            <Grid className="withholding-simulator">
+            <Container className="withholding-simulator">
                 <Row>
                     <Col xs={12}>
                         <h1>Simulador de Retención</h1>
-                        <Alert bsStyle="warning" className="withholding-alert">
+                        <Alert variant="warning" className="withholding-alert">
                             <strong>Depuración guiada.</strong>
                             <ul>
                                 {AVISOS_RETENCION.map((aviso) => (
@@ -374,64 +375,62 @@ class WithholdingSimulator extends Component {
 
                         <Row>
                             <Col xs={12} md={4}>
-                                <FormGroup>
-                                    <ControlLabel>Ingresos del periodo</ControlLabel>
-                                    <FormControl
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Ingresos del periodo</Form.Label>
+                                    <Form.Control
                                         type="text"
                                         inputMode="numeric"
                                         value={this.state.ingresos}
                                         onChange={this.handleText('ingresos')}
                                     />
-                                    <HelpBlock>
+                                    <Form.Text>
                                         Escribe lo que te pagan en este mes: salario, comisiones y demás pagos laborales.
                                         No sumes enero, febrero y marzo. El auxilio de transporte no entra.
                                         Si este mes también te pagaron canasta o cesantías, inclúyelas aquí.
-                                    </HelpBlock>
-                                </FormGroup>
+                                    </Form.Text>
+                                </Form.Group>
                             </Col>
                             <Col xs={12} md={4}>
-                                <FormGroup>
-                                    <ControlLabel>Procedimiento</ControlLabel>
-                                    <FormControl
-                                        componentClass="select"
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Procedimiento</Form.Label>
+                                    <Form.Select
                                         value={this.state.procedimiento}
                                         onChange={this.handleSelect('procedimiento')}
                                     >
                                         <option value="1">Procedimiento 1: tabla del mes</option>
                                         <option value="2">Procedimiento 2: porcentaje fijo</option>
-                                    </FormControl>
-                                </FormGroup>
+                                    </Form.Select>
+                                </Form.Group>
                             </Col>
                             <Col xs={12} md={4}>
-                                <FormGroup>
-                                    <ControlLabel>Mes</ControlLabel>
-                                    <FormControl
-                                        componentClass="select"
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Mes</Form.Label>
+                                    <Form.Select
                                         value={this.state.mes}
                                         onChange={this.handleSelect('mes')}
                                     >
                                         {MESES.map((nombre, index) => (
                                             <option key={nombre} value={String(index + 1)}>{nombre}</option>
                                         ))}
-                                    </FormControl>
-                                    <HelpBlock>
+                                    </Form.Select>
+                                    <Form.Text>
                                         El mes cambia el Fondo de Solidaridad: desde abril aplica la tabla nueva.
                                         No suma los meses anteriores.
-                                    </HelpBlock>
-                                </FormGroup>
+                                    </Form.Text>
+                                </Form.Group>
                             </Col>
                         </Row>
 
                         {this.state.procedimiento === '2' && (
-                            <FormGroup>
-                                <ControlLabel>Porcentaje fijo del procedimiento 2</ControlLabel>
-                                <FormControl
+                            <Form.Group className="mb-3">
+                                <Form.Label>Porcentaje fijo del procedimiento 2</Form.Label>
+                                <Form.Control
                                     type="text"
                                     value={this.state.porcentajeProcedimiento2}
                                     onChange={this.handleText('porcentajeProcedimiento2')}
                                 />
-                                <HelpBlock>El reporte de nómina de diciembre de 2026 usa un porcentaje fijo. Puedes cambiarlo.</HelpBlock>
-                            </FormGroup>
+                                <Form.Text>El reporte de nómina de diciembre de 2026 usa un porcentaje fijo. Puedes cambiarlo.</Form.Text>
+                            </Form.Group>
                         )}
 
                         <h3>Lo que puedes descontar</h3>
@@ -469,19 +468,19 @@ class WithholdingSimulator extends Component {
                             benefit={vigente.cesantias}
                         />
                         {this.state.cesantiasActivas && (
-                            <FormGroup>
-                                <ControlLabel>Promedio de ingresos de los últimos 6 meses</ControlLabel>
-                                <FormControl
+                            <Form.Group className="mb-3">
+                                <Form.Label>Promedio de ingresos de los últimos 6 meses</Form.Label>
+                                <Form.Control
                                     type="text"
                                     value={this.state.promedioCesantias}
                                     onChange={this.handleText('promedioCesantias')}
                                     placeholder="Promedio mensual de los últimos 6 meses"
                                 />
-                                <HelpBlock>
+                                <Form.Text>
                                     Suma lo que ganaste en los últimos 6 meses y divide entre 6.
                                     Si lo dejas vacío, el simulador usa el ingreso de este mes.
-                                </HelpBlock>
-                            </FormGroup>
+                                </Form.Text>
+                            </Form.Group>
                         )}
                         <BenefitField
                             label="Aporte voluntario a pensión obligatoria"
@@ -549,7 +548,7 @@ class WithholdingSimulator extends Component {
                             benefit={vigente.afc}
                         />
 
-                        <Alert bsStyle="info" className="withholding-alert">
+                        <Alert variant="info" className="withholding-alert">
                             Sin beneficios, la retención vigente empieza cerca de {formatMoney(umbralVigente)} de ingreso mensual.
                             En el escenario de la reforma, cerca de {formatMoney(umbralReforma)}.
                             Con tus beneficios activos, la retención vigente pasa de {formatMoney(sinBeneficios.vigente.retencion)} a {formatMoney(vigente.retencion)}.
@@ -592,7 +591,7 @@ class WithholdingSimulator extends Component {
                         <AnnualCapTable title="Escenario Ley de Rescate" anual={anual.reforma} />
                     </Col>
                 </Row>
-            </Grid>
+            </Container>
         );
     }
 }
