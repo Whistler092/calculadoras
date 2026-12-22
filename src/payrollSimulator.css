@@ -1,6 +1,61 @@
-.payroll-list-output{
+.payroll-list-output,
+.payroll-scenario {
     text-align: left;
 }
-.payroll-list-money{
-    text-align: center !important;
+
+.payroll-list-money {
+    text-align: right !important;
+}
+
+.payroll-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.payroll-alert {
+    text-align: left;
+    margin-top: 16px;
+}
+
+.payroll-alert ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+}
+
+.payroll-scenario {
+    margin-bottom: 24px;
+}
+
+.payroll-scenario small {
+    color: #555;
+}
+
+.payroll-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.payroll-checkbox-row .checkbox {
+    margin: 0;
+}
+
+.payroll-help {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid #337ab7;
+    background: #fff;
+    color: #337ab7;
+    font-weight: 700;
+    line-height: 20px;
+    padding: 0;
+}
+
+.tooltip-inner {
+    max-width: 320px;
+    text-align: left;
 }

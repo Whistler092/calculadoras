@@ -3,6 +3,7 @@ import { Tabs, Tab } from 'react-bootstrap';
 import './App.css';
 import CreditSimulator from './creditSimulator';
 import PayrollSimulator from './payrollSimulator';
+import WithholdingSimulator from './withholdingSimulator';
 
 class App extends Component {
 
@@ -34,6 +35,9 @@ class App extends Component {
           </Tab>
           <Tab eventKey={2} title="Simulador de Sueldos">
             <PayrollSimulator />
+          </Tab>
+          <Tab eventKey={3} title="Simulador de Retención">
+            <WithholdingSimulator />
           </Tab>
         </Tabs>
       </div>
